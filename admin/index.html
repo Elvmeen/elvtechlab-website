@@ -13,18 +13,18 @@
 <section class="panel login" id="loginPanel"><h2>Administrator sign-in</h2><p class="muted">Sign in with the authorised ELV Tech Lab administrator account.</p><form id="loginForm"><label for="email">Email address</label><input class="field" id="email" type="email" value="admin@elvlab.info" autocomplete="username" required><label for="password">Password</label><input class="field" id="password" type="password" autocomplete="current-password" required><button class="btn" id="loginButton">Sign in</button><p id="message" class="muted" role="status"></p></form></section>
 <section id="workspace" class="hidden">
 <div class="stats">
-<div class="stat"><span>Total applications</span><b id="total">—</b></div>
-<div class="stat"><span>New applications</span><b id="new">—</b></div>
-<div class="stat"><span>Under review</span><b id="reviewing">—</b></div>
-<div class="stat"><span>Shortlisted</span><b id="shortlisted">—</b></div>
+<div class="stat"><span>Website visitors</span><b>Not connected</b></div>
+<div class="stat"><span>Page views</span><b>Not connected</b></div>
+<div class="stat"><span>Most visited page</span><b>Not connected</b></div>
+<div class="stat"><span>Consultation bookings</span><b>Not connected</b></div>
 </div>
 <div class="grid">
 <article class="card"><span class="tag">Recruitment</span><h2>Recruitment Dashboard</h2><p>Review applications, manage open roles, update candidate status and send applicant emails. The existing recruitment dashboard remains separate and unchanged.</p><a href="/careers/manage/">Open Recruitment Dashboard</a></article>
 <article class="card"><span class="tag">Consultations</span><h2>Consultation Management</h2><p>Consultation bookings are currently collected through Calendly. Open your Calendly scheduled events to review invitees and follow up. They are not yet stored in this admin panel.</p><a class="secondary" href="https://calendly.com/app/scheduled_events" target="_blank" rel="noopener">Open Calendly bookings</a></article>
 <article class="card"><span class="tag">Team</span><h2>User Management</h2><p>Employee accounts and permission levels are not configured yet. This section will be enabled after role-based access controls are implemented securely.</p><span class="muted">Not configured</span></article>
-<article class="card"><span class="tag">Reporting</span><h2>Website Analytics</h2><p>Visitor and page-view tracking is not installed yet. Analytics will appear here after a tracking system is added; historical visits cannot be reconstructed.</p><span class="muted">Not configured</span></article>
+<article class="card"><span class="tag">Reporting</span><h2>Website Analytics</h2><p>Cloudflare Web Analytics is the proposed lightweight, privacy-focused tracking service. It can report visitors, page views, referrers and page performance without adding another database. Tracking has not yet been enabled.</p><a class="secondary" href="https://dash.cloudflare.com/" target="_blank" rel="noopener">Open Cloudflare dashboard</a></article>
 </div>
-<div class="notice muted" id="statsNote">Recruitment totals are loaded from the existing applications database. Other sections will become active as their integrations are added.</div>
+<div class="notice muted" id="statsNote">Website analytics is not connected yet. No visitor figures are shown until Cloudflare tracking is configured. Recruitment figures belong in the Recruitment Dashboard.</div>
 </section>
 <p class="foot">ELV Tech Lab · Internal administration</p>
 </main>
@@ -36,13 +36,7 @@ async function showSession(){
  const{data:{session}}=await sb.auth.getSession();
  if(!session){$('loginPanel').classList.remove('hidden');$('workspace').classList.add('hidden');$('logout').classList.add('hidden');return}
  if((session.user.email||'').toLowerCase()!=='admin@elvlab.info'){await sb.auth.signOut();$('message').textContent='This account is not authorised for the admin panel.';return}
- $('loginPanel').classList.add('hidden');$('workspace').classList.remove('hidden');$('logout').classList.remove('hidden');await loadStats();
-}
-async function loadStats(){
- const{data,error}=await sb.from('career_applications').select('id,status');
- if(error){$('statsNote').textContent='Could not load recruitment totals: '+error.message;return}
- const rows=data||[];$('total').textContent=rows.length;
- for(const s of ['new','reviewing','shortlisted'])$(s).textContent=rows.filter(x=>x.status===s).length;
+ $('loginPanel').classList.add('hidden');$('workspace').classList.remove('hidden');$('logout').classList.remove('hidden');
 }
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginButton').disabled=true;$('message').textContent='Signing in…';const{error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});$('loginButton').disabled=false;if(error){$('message').textContent='Sign-in failed. Check your email and password.';return}await showSession()});
 $('logout').addEventListener('click',async()=>{await sb.auth.signOut();await showSession()});
