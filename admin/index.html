@@ -44,4 +44,6 @@ async function showSession(){
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginButton').disabled=true;$('message').textContent='Signing in…';const{error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});$('loginButton').disabled=false;if(error){$('message').textContent='Sign-in failed. Check your email and password.';return}await showSession()});
 $('logout').addEventListener('click',async()=>{await sb.auth.signOut();await showSession()});
 sb.auth.onAuthStateChange(()=>showSession());showSession();
-</script></body></html>
+</script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "fd6d4047fed2496c98ac99931db739ea"}'></script><!-- End Cloudflare Web Analytics -->
+</body></html>
