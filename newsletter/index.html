@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f8fc">
+  <meta name="description" content="Get occasional notes, useful insights and updates from ELV Tech Lab.">
+  <title>The ELV-Lab Newsletter</title>
+  <link rel="canonical" href="https://elvlab.info/newsletter/">
+  <style>
+    :root{color-scheme:light;--ink:#10172a;--muted:#667085;--blue:#3d55d9;--line:#e5e8f0;--paper:#f7f8fc}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+    a{color:inherit}
+    .shell{min-height:100vh;display:flex;flex-direction:column}
+    header{width:min(1080px,calc(100% - 40px));margin:0 auto;padding:26px 0;display:flex;align-items:center;justify-content:space-between}
+    .brand{font-size:15px;font-weight:850;letter-spacing:.09em;text-decoration:none}
+    .back{font-size:13px;color:var(--muted);text-decoration:none}
+    main{flex:1;display:grid;place-items:center;padding:48px 20px 76px}
+    .panel{width:min(100%,570px);background:#fff;border:1px solid var(--line);border-radius:22px;padding:clamp(28px,6vw,54px);box-shadow:0 18px 60px rgba(20,32,70,.045)}
+    .eyebrow{font-size:11px;font-weight:800;letter-spacing:.16em;color:var(--blue);text-transform:uppercase}
+    h1{font-size:clamp(32px,6vw,47px);line-height:1.06;letter-spacing:-.045em;margin:16px 0}
+    .intro{font-size:15px;line-height:1.75;color:var(--muted);margin:0 0 30px}
+    .fields{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+    label.field{display:block;font-size:12px;font-weight:700;color:#30384b}
+    input[type=text],input[type=email]{display:block;width:100%;height:49px;margin-top:8px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-size:14px;outline:none}
+    input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(61,85,217,.1)}
+    .interest-title{margin:24px 0 11px;font-size:12px;font-weight:750}
+    .interests{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+    .interest{display:flex;align-items:center;gap:9px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;color:#465066;font-size:12px;line-height:1.4;cursor:pointer}
+    .interest input{accent-color:var(--blue);margin:0}
+    button{width:100%;height:51px;margin-top:23px;border:0;border-radius:10px;background:#111a32;color:white;font:inherit;font-size:14px;font-weight:750;cursor:pointer}
+    button:hover{background:var(--blue)}button:disabled{opacity:.6;cursor:wait}
+    .fine{font-size:11px;line-height:1.65;color:#8a91a2;margin:13px 0 0}
+    .status{min-height:20px;margin:13px 0 0;font-size:13px;line-height:1.5;color:var(--muted)}
+    .status[data-state=success]{color:#16794b}.status[data-state=error]{color:#b42318}
+    .hp{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
+    footer{text-align:center;padding:20px;color:#9299a8;font-size:11px}
+    @media(max-width:520px){.fields,.interests{grid-template-columns:1fr}.panel{border-radius:17px}}
+  </style>
+</head>
+<body>
+<div class="shell">
+  <header><a class="brand" href="/">ELV TECH LAB</a><a class="back" href="/">Back to elvlab.info ↗</a></header>
+  <main>
+    <section class="panel" aria-labelledby="newsletter-title">
+      <div class="eyebrow">The ELV-Lab Newsletter</div>
+      <h1 id="newsletter-title">A little something worth opening.</h1>
+      <p class="intro">Occasional notes on technology, cybersecurity, AI, business, creativity and the things I am learning while building ELV Tech Lab. Thoughtful updates, not inbox noise.</p>
+      <form id="newsletter-form">
+        <div class="fields">
+          <label class="field">First name<input name="firstName" type="text" autocomplete="given-name" placeholder="Your first name" maxlength="80" required></label>
+          <label class="field">Last name<input name="lastName" type="text" autocomplete="family-name" placeholder="Your last name" maxlength="80" required></label>
+        </div>
+        <label class="field" style="display:block;margin-top:16px">Email address<input name="email" type="email" autocomplete="email" placeholder="you@example.com" maxlength="254" required></label>
+        <p class="interest-title">What are you interested in? <span style="font-weight:400;color:#8a91a2">(optional)</span></p>
+        <div class="interests">
+          <label class="interest"><input type="checkbox" name="interests" value="technology"> Technology & digital life</label>
+          <label class="interest"><input type="checkbox" name="interests" value="cybersecurity"> Cybersecurity & online safety</label>
+          <label class="interest"><input type="checkbox" name="interests" value="ai"> AI & emerging technology</label>
+          <label class="interest"><input type="checkbox" name="interests" value="business"> Business & entrepreneurship</label>
+          <label class="interest"><input type="checkbox" name="interests" value="creativity"> Creativity, design & branding</label>
+          <label class="interest"><input type="checkbox" name="interests" value="personal-growth"> Personal growth & learning</label>
+        </div>
+        <label class="hp" aria-hidden="true">Leave this field empty<input name="website" type="text" tabindex="-1" autocomplete="off"></label>
+        <button type="submit">Join the newsletter <span aria-hidden="true">→</span></button>
+        <p class="status" id="newsletter-status" role="status" aria-live="polite"></p>
+        <p class="fine">By subscribing, you agree to receive occasional emails from ELV Tech Lab. You can unsubscribe at any time.</p>
+      </form>
+    </section>
+  </main>
+  <footer>© 2026 ELV Tech Lab. All rights reserved.</footer>
+</div>
+<script>
+(()=>{
+  const form=document.getElementById('newsletter-form');
+  const status=document.getElementById('newsletter-status');
+  const button=form.querySelector('button[type="submit"]');
+  const endpoint='https://wkihvdisdbwdptkvsacz.supabase.co/functions/v1/newsletter-subscribe';
+  const publicKey='sb_publishable_zg70e9BWjLuh5kRholHIEQ_x9Y6-2K_';
+  form.addEventListener('submit',async event=>{
+    event.preventDefault();
+    if(!form.reportValidity())return;
+    const data=new FormData(form);
+    const payload={
+      firstName:String(data.get('firstName')||'').trim(),
+      lastName:String(data.get('lastName')||'').trim(),
+      email:String(data.get('email')||'').trim(),
+      interests:data.getAll('interests'),
+      website:String(data.get('website')||''),
+      source:'newsletter-page'
+    };
+    button.disabled=true;button.textContent='Adding you…';status.dataset.state='';status.textContent='Saving your subscription…';
+    try{
+      const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json','apikey':publicKey},body:JSON.stringify(payload)});
+      const result=await response.json().catch(()=>({}));
+      if(!response.ok||!result.ok)throw new Error(result.error||'We could not complete your subscription. Please try again.');
+      status.dataset.state='success';status.textContent=result.message||'You’re subscribed. Please check your inbox.';
+      form.reset();
+    }catch(error){status.dataset.state='error';status.textContent=error.message||'Something went wrong. Please try again.';}
+    finally{button.disabled=false;button.textContent='Join the newsletter →';}
+  });
+})();
+</script>
+</body>
+</html>
