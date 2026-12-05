@@ -121,9 +121,9 @@ async function loadAnalytics(){
  const pages=data.topPages||[],refs=data.topReferrers||[];
  $('analyticsVisits').textContent=fmt(data.visits);
  $('analyticsPageViews').textContent=fmt(data.pageViews);
- $('analyticsTopPage').textContent=pages.length?pages[0].path:'No page data';
+ $('analyticsTopPage').textContent=pages.length?(pages[0].path==='/'?'Homepage':pages[0].path):'No page data';
  $('analyticsTopReferrer').textContent=refs.length?refs[0].host:'Direct / none recorded';
- $('analyticsPages').innerHTML=pages.length?pages.map(p=>'<div class="analytics-row"><span>'+escHtml(p.path)+'</span><b>'+fmt(p.pageViews)+'</b></div>').join(''):'No page data for this period.';
+ $('analyticsPages').innerHTML=pages.length?pages.map(p=>'<div class="analytics-row"><span>'+escHtml(p.path==='/'?'Homepage':p.path)+'</span><b>'+fmt(p.pageViews)+'</b></div>').join(''):'No page data for this period.';
  $('analyticsReferrers').innerHTML=refs.length?refs.map(r=>'<div class="analytics-row"><span>'+escHtml(r.host)+'</span><b>'+fmt(r.pageViews)+'</b></div>').join(''):'No external referrers recorded.';
  status.textContent='Updated '+new Date().toLocaleTimeString()+' · '+data.start+' to '+data.end+'. Visits and page views are Cloudflare Web Analytics metrics.';
 }
