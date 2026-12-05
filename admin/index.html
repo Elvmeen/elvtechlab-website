@@ -175,7 +175,7 @@ async function showSession(){
  applyAdminAccess();
  if(currentPermissions.has('analytics.view'))loadAnalytics();
  if(profile.is_super_admin)loadTeam();
- if(new URLSearchParams(location.search).get('invite')==='1'&&location.hash.includes('type=invite'))showInvitePassword();
+ if(new URLSearchParams(location.search).get('invite')==='1')showInvitePassword();
 }
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginButton').disabled=true;$('message').textContent='Signing in…';const{error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});$('loginButton').disabled=false;if(error){$('message').textContent='Sign-in failed. Check your email and password.';return}await showSession()});
 $('logout').addEventListener('click',async()=>{await sb.auth.signOut();await showSession()});
