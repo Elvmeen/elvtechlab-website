@@ -104,10 +104,10 @@ h1{font-size:clamp(38px,6vw,58px);line-height:1;letter-spacing:-.065em;margin:13
 
 </div>
 <section class="panel team-panel hidden" id="teamManagement">
- <div class="team-head"><div><span class="tag">SUPER ADMIN</span><h2 style="margin:5px 0">Team access</h2><p class="muted" style="margin:0">Invite users, assign more than one role and set individual permission overrides.</p></div><button class="btn" id="toggleInvite">+ Add team member</button></div>
+ <div class="team-head"><div><span class="tag">USER MANAGEMENT</span><h2 style="margin:5px 0">Team access</h2><p class="muted" style="margin:0">Invite users, assign more than one role and set individual permission overrides.</p></div><button class="btn" id="toggleInvite">+ Add team member</button></div>
  <form id="inviteForm" class="team-form hidden">
   <h3>Invite a team member</h3>
-  <label class="field-label" for="inviteName">Name (optional)</label><input id="inviteName" type="text" maxlength="120" placeholder="Team member name">
+  <label class="field-label" for="inviteName">Full name</label><input id="inviteName" type="text" maxlength="120" placeholder="Team member full name" required>
   <label class="field-label" for="inviteEmail">Email address</label><input id="inviteEmail" type="email" required maxlength="254" placeholder="name@example.com">
   <label class="field-label">Roles (you can select more than one)</label><div id="inviteRoles" class="team-checks"></div>
   <label class="field-label">Additional permission overrides</label><p class="muted" style="font-size:12px;margin:0">Allow or deny a permission for this person. Default follows their assigned roles.</p><div id="inviteOverrides"></div>
@@ -142,7 +142,12 @@ const permissionCatalog=[
  {key:'recruitment.emails.manage',label:'Manage recruitment email templates and history'},
  {key:'recruitment.emails.send',label:'Send applicant emails'},
  {key:'website.content.manage',label:'Manage website content'},
- {key:'consultations.manage',label:'Manage consultations'}
+ {key:'consultations.manage',label:'Manage consultations'},
+ {key:'users.view',label:'View team members'},
+ {key:'users.invite',label:'Invite and add users'},
+ {key:'users.permissions.manage',label:'Manage user roles and permissions'},
+ {key:'users.status.manage',label:'Suspend and reactivate users'},
+ {key:'users.delete',label:'Delete user accounts'}
 ];
 async function loadMyAccess(userId){
  const {data:profile,error}=await sb.from('admin_users').select('user_id,email,display_name,status,is_super_admin').eq('user_id',userId).eq('status','active').maybeSingle();
@@ -162,8 +167,10 @@ function applyAdminAccess(){
   const required=el.dataset.anyPermission.split(',').map(x=>x.trim());
   el.classList.toggle('hidden',!required.some(x=>currentPermissions.has(x)));
  });
- $('teamManagementCard').classList.toggle('hidden',!currentAdmin?.is_super_admin);
- $('teamManagement').classList.toggle('hidden',!currentAdmin?.is_super_admin);
+ const canManageUsers=currentAdmin?.is_super_admin||['users.view','users.invite','users.permissions.manage','users.status.manage','users.delete'].some(p=>currentPermissions.has(p));
+ $('teamManagementCard').classList.toggle('hidden',!canManageUsers);
+ $('teamManagement').classList.toggle('hidden',!canManageUsers);
+ $('toggleInvite').classList.toggle('hidden',!currentAdmin?.is_super_admin&&!currentPermissions.has('users.invite'));
 }
 async function showSession(){
  const{data:{session}}=await sb.auth.getSession();
@@ -221,11 +228,11 @@ async function teamAction(payload){
  return data;
 }
 async function loadTeam(){
- if(!currentAdmin?.is_super_admin)return;
+ if(!currentAdmin?.is_super_admin&&!currentPermissions.has("users.view"))return;
  $('teamList').textContent='Loading team members…';
  try{
   const data=await teamAction({action:'list'});teamMembers=data.users||[];
-  $('teamList').innerHTML=teamMembers.map(u=>'<article class="team-member" data-user="'+u.user_id+'"><div class="team-member-top"><div><strong>'+escHtml(u.display_name||u.email)+'</strong><div class="muted" style="font-size:12px">'+escHtml(u.email)+'</div><div>'+u.is_super_admin?'<span class="team-role">Super Admin</span>':u.roles.map(r=>'<span class="team-role">'+escHtml(roleCatalog.find(x=>x.slug===r)?.name||r)+'</span>').join('')+'</div></div><div><span class="team-status '+(u.status==='suspended'?'suspended':'')+'">'+(u.status==='suspended'?'Suspended':'Active')+'</span><div class="muted" style="font-size:11px;margin-top:5px">Last sign-in: '+(u.last_sign_in_at?new Date(u.last_sign_in_at).toLocaleDateString():'Not yet signed in')+'</div></div></div><div class="team-member-actions">'+(u.is_super_admin?'<span class="muted">Protected Super Admin account</span>':'<button class="btn light" data-team-action="edit" data-id="'+u.user_id+'">Edit access</button><button class="btn light" data-team-action="status" data-id="'+u.user_id+'">'+(u.status==='suspended'?'Reactivate':'Suspend')+'</button><button class="btn light" data-team-action="remove" data-id="'+u.user_id+'">Remove access</button>')+'</div><div class="team-editor hidden" id="editor-'+u.user_id+'"><strong>Roles</strong><div class="team-checks" id="roles-'+u.user_id+'"></div><strong>Individual permission overrides</strong><div id="overrides-'+u.user_id+'"></div><div class="team-member-actions"><button class="btn" data-team-action="save" data-id="'+u.user_id+'">Save access</button><button class="btn light" data-team-action="close" data-id="'+u.user_id+'">Cancel</button><span class="muted" id="edit-msg-'+u.user_id+'"></span></div></div></article>').join('')||'No team members have been added.';
+  $('teamList').innerHTML=teamMembers.map(u=>'<article class="team-member" data-user="'+u.user_id+'"><div class="team-member-top"><div><strong>'+escHtml(u.display_name||"Name not provided")+'</strong><div class="muted" style="font-size:12px">'+escHtml(u.email)+'</div><div>'+u.is_super_admin?'<span class="team-role">Super Admin</span>':u.roles.map(r=>'<span class="team-role">'+escHtml(roleCatalog.find(x=>x.slug===r)?.name||r)+'</span>').join('')+'</div></div><div><span class="team-status '+(u.status==='suspended'?'suspended':'')+'">'+(u.status==='suspended'?'Suspended':'Active')+'</span><div class="muted" style="font-size:11px;margin-top:5px">Last sign-in: '+(u.last_sign_in_at?new Date(u.last_sign_in_at).toLocaleDateString():'Not yet signed in')+'</div></div></div><div class="team-member-actions">'+(u.is_super_admin?'<span class="muted">Protected Super Admin account</span>':'<button class="btn light" data-team-action="edit" data-id="'+u.user_id+'">Edit access</button><button class="btn light" data-team-action="status" data-id="'+u.user_id+'">'+(u.status==='suspended'?'Reactivate':'Suspend')+'</button><button class="btn light" data-team-action="remove" data-id="'+u.user_id+'">Remove access</button>')+'</div><div class="team-editor hidden" id="editor-'+u.user_id+'"><strong>Roles</strong><div class="team-checks" id="roles-'+u.user_id+'"></div><strong>Individual permission overrides</strong><div id="overrides-'+u.user_id+'"></div><div class="team-member-actions"><button class="btn" data-team-action="save" data-id="'+u.user_id+'">Save access</button><button class="btn light" data-team-action="close" data-id="'+u.user_id+'">Cancel</button><span class="muted" id="edit-msg-'+u.user_id+'"></span></div></div></article>').join('')||'No team members have been added.';
  }catch(e){$('teamList').textContent='Could not load team members: '+e.message}
 }
 $('toggleInvite').onclick=()=>{$('inviteForm').classList.toggle('hidden');roleCheckboxes('inviteRoles',['viewer']);overrideControls('inviteOverrides',[])};
@@ -251,9 +258,9 @@ $('teamList').addEventListener('click',async e=>{
 function showPasswordSetup(mode){
  $('loginPanel').classList.add('hidden');$('workspace').classList.add('hidden');$('logout').classList.add('hidden');
  let panel=document.getElementById('invitePasswordPanel');
- if(!panel){panel=document.createElement('section');panel.className='panel login';panel.id='invitePasswordPanel';panel.innerHTML='<h2 id="setupTitle"></h2><p class="muted" id="setupDescription"></p><form id="invitePasswordForm"><label for="invitePassword">New password</label><input class="field" id="invitePassword" type="password" minlength="8" autocomplete="new-password" required><label for="invitePasswordConfirm">Confirm password</label><input class="field" id="invitePasswordConfirm" type="password" minlength="8" autocomplete="new-password" required><button class="btn" id="invitePasswordSave">Save password</button><p id="invitePasswordMessage" class="muted" role="status"></p></form>';$('loginPanel').parentNode.insertBefore(panel,$('loginPanel'));document.getElementById('invitePasswordForm').onsubmit=async e=>{e.preventDefault();const a=$('invitePassword').value,b=$('invitePasswordConfirm').value;if(a!==b){$('invitePasswordMessage').textContent='Passwords do not match.';return}const button=$('invitePasswordSave');button.disabled=true;button.textContent='Saving…';const{error}=await sb.auth.updateUser({password:a});button.disabled=false;button.textContent='Save password';if(error){$('invitePasswordMessage').textContent=error.message;return}history.replaceState(null,'',location.pathname);panel.remove();if(mode==='reset'){await sb.auth.signOut();$('loginPanel').classList.remove('hidden');$('message').textContent='Password updated. Sign in with your new password.'}else await showSession()}}
+ if(!panel){panel=document.createElement('section');panel.className='panel login';panel.id='invitePasswordPanel';panel.innerHTML='<h2 id="setupTitle"></h2><p class="muted" id="setupDescription"></p><form id="invitePasswordForm"><label for="setupFullName">Full name</label><input class="field" id="setupFullName" type="text" maxlength="120" autocomplete="name" required><label for="invitePassword">New password</label><input class="field" id="invitePassword" type="password" minlength="8" autocomplete="new-password" required><label for="invitePasswordConfirm">Confirm password</label><input class="field" id="invitePasswordConfirm" type="password" minlength="8" autocomplete="new-password" required><button class="btn" id="invitePasswordSave">Save password</button><p id="invitePasswordMessage" class="muted" role="status"></p></form>';$('loginPanel').parentNode.insertBefore(panel,$('loginPanel'));document.getElementById('invitePasswordForm').onsubmit=async e=>{e.preventDefault();const a=$('invitePassword').value,b=$('invitePasswordConfirm').value;if(a!==b){$('invitePasswordMessage').textContent='Passwords do not match.';return}if(mode==='invite'&&$('setupFullName').value.trim().length<2){$('invitePasswordMessage').textContent='Enter your full name.';return}const button=$('invitePasswordSave');button.disabled=true;button.textContent='Saving…';const{error}=await sb.auth.updateUser({password:a});button.disabled=false;button.textContent='Save password';if(error){$('invitePasswordMessage').textContent=error.message;return}if(mode==='invite'){try{await teamAction({action:'update_profile',display_name:$('setupFullName').value.trim()})}catch(profileError){$('invitePasswordMessage').textContent='Password saved, but your name could not be saved: '+profileError.message;return}}history.replaceState(null,'',location.pathname);panel.remove();if(mode==='reset'){await sb.auth.signOut();$('loginPanel').classList.remove('hidden');$('message').textContent='Password updated. Sign in with your new password.'}else await showSession()}}
  $('setupTitle').textContent=mode==='invite'?'Complete your account':'Reset your password';
- $('setupDescription').textContent=mode==='invite'?'Choose a password to activate your ELV Tech Lab account.':'Choose a new password for your ELV Tech Lab account.';
+ $('setupDescription').textContent=mode==='invite'?'Enter your full name and choose a password. Your name will replace the name entered by the inviter.':'Choose a new password for your ELV Tech Lab account.';
  panel.classList.remove('hidden');
 }
 $('forgotPasswordLink').onclick=e=>{e.preventDefault();$('resetEmail').value=$('email').value.trim();$('loginForm').classList.add('hidden');$('resetPasswordForm').classList.remove('hidden')};
