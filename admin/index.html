@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin Panel | ELV Tech Lab</title><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#101720">
+<style>
+:root{--ink:#101720;--paper:#f5f7f8;--muted:#68747d;--line:#dfe5e9;--blue:#37aed2}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}.wrap{max-width:1120px;margin:auto;padding:32px 22px}.top{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}.eyebrow{font-size:11px;letter-spacing:.14em;font-weight:850;color:#52616c}.eyebrow:before{content:"";display:inline-block;width:24px;height:2px;background:var(--blue);vertical-align:middle;margin-right:9px}h1{font-size:clamp(38px,6vw,58px);line-height:1;letter-spacing:-.065em;margin:13px 0}.muted{color:var(--muted)}.panel,.card,.stat{background:#fff;border:1px solid var(--line);border-radius:16px}.login{max-width:430px;margin:70px auto;padding:25px}.field{width:100%;padding:12px;border:1px solid var(--line);border-radius:9px;font:inherit;margin:7px 0 15px}.btn{border:0;border-radius:9px;padding:11px 17px;background:var(--ink);color:#fff;font-weight:750;cursor:pointer}.btn.light{background:#eaf0f3;color:var(--ink)}.hidden{display:none!important}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:25px 0}.stat{padding:17px}.stat span{display:block;color:var(--muted);font-size:12px}.stat b{display:block;font-size:28px;margin-top:4px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.card{padding:22px;display:flex;flex-direction:column;min-height:220px}.card h2{font-size:21px;margin:8px 0}.card p{color:var(--muted);margin:0 0 20px;max-width:55ch}.card a{margin-top:auto;display:inline-flex;align-self:flex-start;padding:10px 15px;border-radius:9px;background:var(--ink);color:#fff;text-decoration:none;font-weight:750}.card a.secondary{background:#eaf0f3;color:var(--ink)}.tag{font-size:11px;font-weight:800;letter-spacing:.08em;color:#1683a5;text-transform:uppercase}.notice{padding:14px 16px;background:#fff;border:1px solid var(--line);border-radius:12px;margin:18px 0}.foot{margin-top:28px;font-size:12px;color:var(--muted)}@media(max-width:700px){.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}.wrap{padding:24px 16px}}
+</style>
+</head>
+<body><main class="wrap">
+<header class="top"><div><div class="eyebrow">ELV TECH LAB · PRIVATE WORKSPACE</div><h1>Admin Panel</h1><p class="muted">Manage the workspaces and operations of ELV Tech Lab.</p></div><button class="btn light hidden" id="logout">Sign out</button></header>
+<section class="panel login" id="loginPanel"><h2>Administrator sign-in</h2><p class="muted">Sign in with the authorised ELV Tech Lab administrator account.</p><form id="loginForm"><label for="email">Email address</label><input class="field" id="email" type="email" value="admin@elvlab.info" autocomplete="username" required><label for="password">Password</label><input class="field" id="password" type="password" autocomplete="current-password" required><button class="btn" id="loginButton">Sign in</button><p id="message" class="muted" role="status"></p></form></section>
+<section id="workspace" class="hidden">
+<div class="stats">
+<div class="stat"><span>Total applications</span><b id="total">—</b></div>
+<div class="stat"><span>New applications</span><b id="new">—</b></div>
+<div class="stat"><span>Under review</span><b id="reviewing">—</b></div>
+<div class="stat"><span>Shortlisted</span><b id="shortlisted">—</b></div>
+</div>
+<div class="grid">
+<article class="card"><span class="tag">Recruitment</span><h2>Recruitment Dashboard</h2><p>Review applications, manage open roles, update candidate status and send applicant emails. The existing recruitment dashboard remains separate and unchanged.</p><a href="/careers/manage/">Open Recruitment Dashboard</a></article>
+<article class="card"><span class="tag">Consultations</span><h2>Consultation Management</h2><p>Consultation bookings are currently collected through Calendly. Open your Calendly scheduled events to review invitees and follow up. They are not yet stored in this admin panel.</p><a class="secondary" href="https://calendly.com/app/scheduled_events" target="_blank" rel="noopener">Open Calendly bookings</a></article>
+<article class="card"><span class="tag">Team</span><h2>User Management</h2><p>Employee accounts and permission levels are not configured yet. This section will be enabled after role-based access controls are implemented securely.</p><span class="muted">Not configured</span></article>
+<article class="card"><span class="tag">Reporting</span><h2>Website Analytics</h2><p>Visitor and page-view tracking is not installed yet. Analytics will appear here after a tracking system is added; historical visits cannot be reconstructed.</p><span class="muted">Not configured</span></article>
+</div>
+<div class="notice muted" id="statsNote">Recruitment totals are loaded from the existing applications database. Other sections will become active as their integrations are added.</div>
+</section>
+<p class="foot">ELV Tech Lab · Internal administration</p>
+</main>
+<script type="module">
+import{createClient}from'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const sb=createClient('https://wkihvdisdbwdptkvsacz.supabase.co','sb_publishable_zg70e9BWjLuh5kRholHIEQ_x9Y6-2K_');
+const $=id=>document.getElementById(id);
+async function showSession(){
+ const{data:{session}}=await sb.auth.getSession();
+ if(!session){$('loginPanel').classList.remove('hidden');$('workspace').classList.add('hidden');$('logout').classList.add('hidden');return}
+ if((session.user.email||'').toLowerCase()!=='admin@elvlab.info'){await sb.auth.signOut();$('message').textContent='This account is not authorised for the admin panel.';return}
+ $('loginPanel').classList.add('hidden');$('workspace').classList.remove('hidden');$('logout').classList.remove('hidden');await loadStats();
+}
+async function loadStats(){
+ const{data,error}=await sb.from('career_applications').select('id,status');
+ if(error){$('statsNote').textContent='Could not load recruitment totals: '+error.message;return}
+ const rows=data||[];$('total').textContent=rows.length;
+ for(const s of ['new','reviewing','shortlisted'])$(s).textContent=rows.filter(x=>x.status===s).length;
+}
+$('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginButton').disabled=true;$('message').textContent='Signing in…';const{error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});$('loginButton').disabled=false;if(error){$('message').textContent='Sign-in failed. Check your email and password.';return}await showSession()});
+$('logout').addEventListener('click',async()=>{await sb.auth.signOut();await showSession()});
+sb.auth.onAuthStateChange(()=>showSession());showSession();
+</script></body></html>
