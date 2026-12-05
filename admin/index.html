@@ -45,16 +45,21 @@ h1{font-size:clamp(38px,6vw,58px);line-height:1;letter-spacing:-.065em;margin:13
 .analytics-panel .stat span{font-size:12px;line-height:1.4;overflow-wrap:anywhere}
 .analytics-panel .stat b{font-size:clamp(24px,3vw,32px);line-height:1.2;margin:0;overflow-wrap:anywhere;word-break:break-word}
 .analytics-panel .stat b.stat-small{font-size:15px!important;line-height:1.45}
-.analytics-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(18px,3vw,32px);margin-top:8px}
-.analytics-columns>div{min-width:0}
-.analytics-columns h3{font-size:14px;line-height:1.4;margin:0 0 10px}
+.analytics-details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:8px}
+.analytics-details details{min-width:0;border:1px solid var(--line);border-radius:12px;background:#fff;padding:0 15px}
+.analytics-details summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:50px;cursor:pointer;list-style:none;font-size:14px;font-weight:750}
+.analytics-details summary::-webkit-details-marker{display:none}
+.analytics-details summary:after{content:"＋";font-size:18px;color:var(--muted);flex:none}
+.analytics-details details[open] summary:after{content:"−"}
+.details-hint{font-size:11px;color:var(--muted);font-weight:500;text-align:right}
+.analytics-details .analytics-list{padding:0 0 10px}
 .analytics-list{display:grid;gap:0;min-width:0}
 .analytics-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:14px;min-width:0;padding:11px 0;border-bottom:1px solid var(--line);font-size:13px;line-height:1.45}
 .analytics-row:last-child{border-bottom:0}
 .analytics-row span:first-child{min-width:0;overflow-wrap:anywhere;word-break:break-word}
 .analytics-row b{white-space:nowrap;font-variant-numeric:tabular-nums}
 .analytics-updated{font-size:12px;line-height:1.5;margin:18px 0 0;padding-top:13px;border-top:1px solid var(--line);overflow-wrap:anywhere}
-@media(max-width:760px){.wrap{padding:24px 16px}.analytics-panel .stats{grid-template-columns:repeat(2,minmax(0,1fr))}.analytics-columns{grid-template-columns:1fr}.grid{grid-template-columns:1fr}}
+@media(max-width:760px){.wrap{padding:24px 16px}.analytics-panel .stats{grid-template-columns:repeat(2,minmax(0,1fr))}.analytics-details{grid-template-columns:1fr}.grid{grid-template-columns:1fr}}
 @media(max-width:420px){.analytics-panel{padding:16px}.analytics-panel .stats{gap:9px}.analytics-panel .stat{min-height:102px;padding:13px}.analytics-panel .stat span{font-size:11px}.analytics-panel .stat b{font-size:25px}.analytics-controls{width:100%}.analytics-controls .field{flex:1;min-width:0}.analytics-controls .btn{flex:0 0 auto}.analytics-row{gap:9px}}</style>
 </head>
 <body><main class="wrap">
@@ -62,14 +67,14 @@ h1{font-size:clamp(38px,6vw,58px);line-height:1;letter-spacing:-.065em;margin:13
 <section class="panel login" id="loginPanel"><h2>Administrator sign-in</h2><p class="muted">Sign in with the authorised ELV Tech Lab administrator account.</p><form id="loginForm"><label for="email">Email address</label><input class="field" id="email" type="email" value="admin@elvlab.info" autocomplete="username" required><label for="password">Password</label><input class="field" id="password" type="password" autocomplete="current-password" required><button class="btn" id="loginButton">Sign in</button><p id="message" class="muted" role="status"></p></form></section>
 <section id="workspace" class="hidden">
 <section class="panel analytics-panel">
-<div class="analytics-head"><div class="analytics-heading"><span class="tag">LIVE WEBSITE REPORTING</span><h2>Website analytics</h2><p class="muted">Cloudflare Web Analytics · <span id="analyticsPeriodLabel">Last 7 days</span></p></div><div class="analytics-controls"><select class="field" id="analyticsRange" aria-label="Analytics date range"><option value="7d">Last 7 days</option><option value="30d">Last 30 days</option></select><button class="btn" id="refreshAnalytics" type="button">Refresh</button></div></div>
+<div class="analytics-head"><div class="analytics-heading"><span class="tag">LIVE WEBSITE REPORTING</span><h2>Website analytics</h2><p class="muted">Cloudflare Web Analytics · <span id="analyticsPeriodLabel">Last 7 days</span></p></div><div class="analytics-controls"><select class="field" id="analyticsRange" aria-label="Analytics date range"><option value="today">Today</option><option value="24h">Last 24 hours</option><option value="7d">Last 7 days</option><option value="30d">Last 30 days</option></select><button class="btn" id="refreshAnalytics" type="button">Refresh</button></div></div>
 <div class="stats">
 <div class="stat"><span>Visits</span><b id="analyticsVisits">—</b></div>
 <div class="stat"><span>Page views</span><b id="analyticsPageViews">—</b></div>
 <div class="stat"><span>Most visited page</span><b class="stat-small" id="analyticsTopPage">—</b></div>
 <div class="stat"><span>Top referrer</span><b class="stat-small" id="analyticsTopReferrer">—</b></div>
 </div>
-<div class="analytics-columns"><div><h3>Popular pages</h3><div id="analyticsPages" class="analytics-list muted">Waiting for analytics…</div></div><div><h3>Traffic sources</h3><div id="analyticsReferrers" class="analytics-list muted">Waiting for analytics…</div></div></div>
+<div class="analytics-details"><details><summary>Popular pages <span class="details-hint">View page-by-page traffic</span></summary><div id="analyticsPages" class="analytics-list muted">Waiting for analytics…</div></details><details><summary>Traffic sources <span class="details-hint">View referring websites</span></summary><div id="analyticsReferrers" class="analytics-list muted">Waiting for analytics…</div></details></div>
 <p class="muted analytics-updated" id="analyticsStatus" role="status">Connecting to Cloudflare…</p>
 </section>
 <div class="grid">
@@ -101,7 +106,7 @@ $('logout').addEventListener('click',async()=>{await sb.auth.signOut();await sho
 function escHtml(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 async function loadAnalytics(){
  const status=$('analyticsStatus'),button=$('refreshAnalytics'),range=$('analyticsRange').value;
- $('analyticsPeriodLabel').textContent=range==='30d'?'Last 30 days':'Last 7 days';
+ $('analyticsPeriodLabel').textContent=({today:'Today', '24h':'Last 24 hours','7d':'Last 7 days','30d':'Last 30 days'})[range]||'Last 7 days';
  button.disabled=true;status.textContent='Fetching Cloudflare analytics…';
  const{data,error}=await sb.functions.invoke('cloudflare-analytics',{body:{range}});
  button.disabled=false;
