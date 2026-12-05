@@ -1,0 +1,24 @@
+name: Supabase project keepalive
+
+on:
+  schedule:
+    - cron: "13 6,12,18 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  keepalive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Make a real read-only database request
+        env:
+          SUPABASE_URL: https://wkihvdisdbwdptkvsacz.supabase.co
+          SUPABASE_PUBLISHABLE_KEY: sb_publishable_zg70e9BWjLuh5kRholHIEQ_x9Y6-2K_
+        run: |
+          curl --fail --silent --show-error \
+            "$SUPABASE_URL/rest/v1/project_heartbeat?select=id&limit=1" \
+            -H "apikey: $SUPABASE_PUBLISHABLE_KEY" \
+            -H "Accept: application/json"
